@@ -1,0 +1,65 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(uuid())
+  role               String
+  device_id          String?
+  base_salary        Decimal
+  transport_allowance Decimal
+  phone_allowance    Decimal
+  routePlans         RoutePlan[]
+  checkIns           CheckIn[]
+  orders             Order[]
+}
+
+model Store {
+  id             String   @id @default(uuid())
+  name           String
+  address        String
+  lat            Float
+  lng            Float
+  allowed_radius Int      @default(100)
+  checkIns       CheckIn[]
+}
+
+model RoutePlan {
+  id             String   @id @default(uuid())
+  sales_agent_id String
+  scheduled_date DateTime
+  status         String
+  user           User     @relation(fields: [sales_agent_id], references: [id])
+}
+
+model CheckIn {
+  id                 String   @id @default(uuid())
+  sales_agent_id     String
+  store_id           String
+  check_in_time      DateTime @default(now())
+  check_out_time     DateTime?
+  lat                Float
+  lng                Float
+  photo_url          String?
+  fraud_flag         Boolean  @default(false)
+  fraud_reason       String?
+  
+  user               User     @relation(fields: [sales_agent_id], references: [id])
+  store              Store    @relation(fields: [store_id], references: [id])
+}
+
+model Order {
+  id             String   @id @default(uuid())
+  sales_agent_id String
+  store_id       String
+  amount         Decimal
+  status         String
+  timestamp      DateTime @default(now())
+  
+  user           User     @relation(fields: [sales_agent_id], references: [id])
+}
